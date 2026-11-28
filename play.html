@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>北野大人的出勤日常</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0b10;overflow:hidden;}
+  #f{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0b0b10;}
+  #s{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;
+     color:#cfcfda;font:14px/1.9 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px;z-index:2;}
+  #s b{font-weight:600;letter-spacing:.08em;color:#e8e8f2;}
+  #p{font-size:12px;opacity:.55;max-width:80%;}
+  #bar{width:180px;height:2px;background:#23232e;overflow:hidden;border-radius:2px;}
+  #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a86c9,#b9a0d8);transition:width .18s linear;}
+</style>
+</head>
+<body>
+<div id="f"></div>
+<div id="s"><b>北野大人的出勤日常</b><div id="bar"><i></i></div><div id="p">正在取档…</div></div>
+<script>
+(function(){
+  var CDNS=[
+    'https://gcore.jsdelivr.net/gh/kitanotsubaki001/kitano-game@main/index.html',
+    'https://jsdelivr.b-cdn.net/gh/kitanotsubaki001/kitano-game@main/index.html',
+    'https://fastly.jsdelivr.net/gh/kitanotsubaki001/kitano-game@main/index.html'
+  ];
+  var bar=document.querySelector('#bar i'), tip=document.getElementById('p');
+  function setPct(p,t){ if(p>=0){bar.style.width=Math.min(100,p*100).toFixed(1)+'%';} if(t){tip.textContent=t;} }
+  async function grab(u){
+    var r=await fetch(u,{mode:'cors',cache:'force-cache'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var total=+(r.headers.get('content-length')||0), got=0, chunks=[];
+    if(r.body&&r.body.getReader){
+      var rd=r.body.getReader();
+      for(;;){ var s=await rd.read(); if(s.done) break; chunks.push(s.value); got+=s.value.length; if(total) setPct(got/total); }
+      var all=new Uint8Array(got), off=0;
+      for(var i=0;i<chunks.length;i++){ all.set(chunks[i],off); off+=chunks[i].length; }
+      return new TextDecoder('utf-8').decode(all);
+    }
+    return await r.text();
+  }
+  (async function(){
+    for(var i=0;i<CDNS.length;i++){
+      try{
+        setPct(0,'线路 '+(i+1)+' 取档中…');
+        var t=await grab(CDNS[i]);
+        setPct(1,'载入中…');
+        var f=document.getElementById('f');
+        f.srcdoc=t;
+        f.onload=function(){ document.getElementById('s').style.display='none'; };
+        return;
+      }catch(e){ setPct(-1,'线路 '+(i+1)+' 失败，换线…'); }
+    }
+    setPct(-1,'全线路都失败了，请刷新重试。');
+  })();
+})();
+</script>
+</body>
+</html>
