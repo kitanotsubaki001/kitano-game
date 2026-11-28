@@ -6,7 +6,6 @@
 <title>北野大人的出勤日常</title>
 <style>
   html,body{margin:0;height:100%;background:#0b0b10;overflow:hidden;}
-  #f{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0b0b10;}
   #s{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;
      color:#cfcfda;font:14px/1.9 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px;z-index:2;}
   #s b{font-weight:600;letter-spacing:.08em;color:#e8e8f2;}
@@ -16,7 +15,6 @@
 </style>
 </head>
 <body>
-<iframe id="f" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
 <div id="s"><b>北野大人的出勤日常</b><div id="bar"><i></i></div><div id="p">正在取档…</div></div>
 <script>
 (function(){
@@ -45,14 +43,15 @@
       try{
         setPct(0,'线路 '+(i+1)+' 取档中…');
         var t=await grab(CDNS[i]);
+        if(!t || t.length<1000000) throw new Error('内容异常');
         setPct(1,'载入中…');
-        var f=document.getElementById('f');
-        f.srcdoc=t;
-        f.onload=function(){ document.getElementById('s').style.display='none'; };
+        document.open();
+        document.write(t);
+        document.close();
         return;
       }catch(e){ setPct(-1,'线路 '+(i+1)+' 失败，换线…'); }
     }
-    setPct(-1,'全线路都失败了，请刷新重试。');
+    tip.textContent='全线路都失败了，请刷新重试。';
   })();
 })();
 </script>
