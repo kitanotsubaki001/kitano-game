@@ -12,7 +12,7 @@
 
 | 作品 | 打开 | 建议 |
 | --- | --- | --- |
-| **动作闯关** · 出勤日常 | [action.html](https://kitanotsubaki001.github.io/kitano-game/action.html) | 横屏，键盘 / 触屏 |
+| **动作闯关** · 出勤日常 | [kitano-action](https://kitanotsubaki001.github.io/kitano-action/) | 横屏，键盘 / 触屏 |
 | **视觉小说** · 异世界之旅 | [play.html](https://kitanotsubaki001.github.io/kitano-game/play.html) | 竖屏横屏都行 |
 
 第一次进去要等十来秒加载，进度条跑完就好。
@@ -93,10 +93,11 @@
 ```text
 index.html        视觉小说本体（约 3.5MB，图片内联）
 play.html         视觉小说的加速入口（小页面 + CDN 取档）
-action.html       横版动作闯关（约 500KB，完全自包含）
 screenshots/      README 用截图
 README.md         本文件
 ```
+
+动作版《出勤日常》放在独立仓库 **kitano-action**，点这里 → [kitanotsubaki001/kitano-action](https://github.com/kitanotsubaki001/kitano-action)
 
 ---
 
