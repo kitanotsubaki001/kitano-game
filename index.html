@@ -76,10 +76,10 @@
   #actors{position:absolute;inset:0;z-index:20;pointer-events:none;--ah:min(58vh,540px)}
   .actor{position:absolute;bottom:min(20vh,175px);height:var(--ah);width:var(--ah);
     opacity:0;transform:translateY(20px);
-    transition:opacity 420ms ease,transform 480ms cubic-bezier(.2,.8,.2,1);
+    transition:opacity 420ms ease,transform 480ms cubic-bezier(.2,.8,.2,1),filter 320ms ease;
     filter:drop-shadow(0 24px 44px rgba(0,0,0,.75))}
   .actor.on{opacity:1;transform:translateY(0)}
-  #a-kitano{left:calc(50% - var(--ah)/2);transition:opacity 420ms ease,transform 480ms cubic-bezier(.2,.8,.2,1),left 480ms cubic-bezier(.2,.8,.2,1)}
+  #a-kitano{left:calc(50% - var(--ah)/2);transition:opacity 420ms ease,transform 480ms cubic-bezier(.2,.8,.2,1),left 480ms cubic-bezier(.2,.8,.2,1),filter 320ms ease}
   #a-kitano.shift{left:6%}
   #a-shen{right:5%}
   #a-tang{right:33%}
@@ -91,7 +91,7 @@
   .actor img{height:100%;width:100%;object-fit:contain;display:block;scale:var(--zoom,1);transform-origin:50% 100%;
     -webkit-mask-image:radial-gradient(125% 110% at 50% 48%,#000 60%,transparent 100%);
             mask-image:radial-gradient(125% 110% at 50% 48%,#000 60%,transparent 100%)}
-  .actor.dim{filter:brightness(.45) drop-shadow(0 20px 40px rgba(0,0,0,.8))}
+  .actor.dim{filter:brightness(.45) saturate(.7) drop-shadow(0 20px 40px rgba(0,0,0,.8))}
   .actor.shake{animation:ashake .5s}
   @keyframes ashake{0%,100%{transform:translate(0,0)}
     20%{transform:translate(-8px,2px)}40%{transform:translate(7px,-3px)}
@@ -818,14 +818,17 @@
   function show(id, on){
     const el = D.actors[id]; if (!el) return;
     if (on) el.classList.add('on'); else el.classList.remove('on');
+    if (!on) el.classList.remove('dim');
   }
+  /* 说话时把在场其他角色调暗；id 为空则全部恢复 */
   function dimOthers(id, dim){
     Object.keys(D.actors).forEach(k => {
-      if (k === id) D.actors[k].classList.toggle('dim', false);
+      const el = D.actors[k]; if (!el) return;
+      el.classList.toggle('dim', !!dim && k !== id);
     });
   }
   function clearStands(){
-    Object.keys(D.actors).forEach(k => show(k, false));
+    Object.keys(D.actors).forEach(k => { show(k, false); D.actors[k].classList.remove('dim'); });
     D.actors.kitano.classList.remove('shift');
   }
   function shakeActor(id){ const el = D.actors[id]; if(!el) return;
@@ -913,6 +916,9 @@
     if (who === 'wuji') show('wuji', true);
     if (who === 'shen') { show('shen', true); D.actors.kitano.classList.add('shift'); }
     if (who === 'tang') { show('tang', true); D.actors.kitano.classList.add('shift'); }
+    // 说话的人保持原亮度，其他在场角色调暗；旁白/系统等非立绘角色说话时全部恢复
+    const CAST_ONLY = { kitano:1, wuji:1, shen:1, tang:1 };
+    if (CAST_ONLY[who]) dimOthers(who, true); else dimOthers(null, false);
 
     const speed = opts.speed || 22;
     for (let i = 0; i < text.length; i++){
